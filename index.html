@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Do you love me?</title>
+    <meta name="description" content="A cute interactive page that asks: Do you love me?" />
+    <style>
+      :root {
+        --card-bg: rgba(255, 255, 255, 0.14);
+        --card-border: rgba(255, 255, 255, 0.25);
+        --text: rgba(255, 255, 255, 0.92);
+        --muted: rgba(255, 255, 255, 0.72);
+        --shadow: 0 18px 60px rgba(0, 0, 0, 0.28);
+        --radius: 22px;
+      }
+
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica,
+          Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        color: var(--text);
+        overflow: hidden;
+        background: radial-gradient(1200px 800px at 25% 20%, #ff7aa2 0%, transparent 55%),
+          radial-gradient(900px 700px at 80% 30%, #8a5bff 0%, transparent 52%),
+          radial-gradient(1100px 900px at 50% 90%, #ff4d6d 0%, transparent 60%),
+          linear-gradient(160deg, #1a0b2e 0%, #120a1f 45%, #0d0716 100%);
+      }
+
+      .wrap { position: relative; height: 100%; display: grid; place-items: center; padding: 20px; }
+
+      .card {
+        width: min(720px, 92vw);
+        background: var(--card-bg);
+        border: 1px solid var(--card-border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        padding: 28px 22px;
+        position: relative;
+      }
+
+      .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+
+      .badge {
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        padding: 6px 10px;
+        border-radius: 999px;
+      }
+
+      h1 {
+        margin: 10px 0 10px;
+        font-size: clamp(38px, 6.5vw, 58px);
+        line-height: 1.03;
+      }
+
+      .sub {
+        margin: 0 0 18px;
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.45;
+      }
+
+      .btnRow { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+
+      button {
+        border: 0;
+        cursor: pointer;
+        border-radius: 14px;
+        padding: 14px 18px;
+        font-weight: 900;
+        font-size: 18px;
+        letter-spacing: 0.01em;
+        transition: transform 160ms ease, filter 160ms ease;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      button:active { transform: translateY(1px) scale(0.99); }
+
+      .yes {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.78) 100%);
+        color: #2a1038;
+        flex: 1 1 230px;
+        min-width: 230px;
+        position: relative;
+      }
+
+      .yesInner { display: inline-flex; align-items: center; gap: 10px; }
+      .hand { display: inline-block; transform-origin: 50% 55%; filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.22)); }
+      .yes:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+      .trick {
+        background: rgba(0, 0, 0, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.26);
+        color: rgba(255, 255, 255, 0.94);
+        flex: 0 1 210px;
+        min-width: 210px;
+      }
+      .trick:hover { filter: brightness(1.08); }
+
+      .msg {
+        margin-top: 14px;
+        min-height: 28px;
+        color: rgba(255, 255, 255, 0.93);
+        font-size: 18px;
+        line-height: 1.32;
+      }
+
+      .sweet {
+        margin-top: 6px;
+        min-height: 22px;
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 16px;
+        line-height: 1.25;
+      }
+
+      .result {
+        display: none;
+        margin-top: 18px;
+        padding: 16px 16px 14px;
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: rgba(0, 0, 0, 0.18);
+      }
+
+      .result h2 { margin: 0 0 6px; font-size: 22px; }
+      .letter { margin: 0; color: rgba(255, 255, 255, 0.9); line-height: 1.7; font-size: 17px; white-space: pre-line; }
+
+      .tools { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+      .ghost {
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        color: rgba(255, 255, 255, 0.9);
+        font-weight: 800;
+        padding: 12px 14px;
+        border-radius: 14px;
+        font-size: 14px;
+      }
+      .ghost:hover { filter: brightness(1.06); transform: translateY(-1px); }
+
+      /* Runner mode */
+      .runner {
+        position: fixed !important;
+        z-index: 80;
+        min-width: auto;
+        padding: 12px 14px;
+      }
+
+      /* Sneaky last button: tiny YES */
+      .tinyYes {
+        padding: 7px 10px !important;
+        font-size: 12px !important;
+        border-radius: 999px !important;
+        background: rgba(0, 0, 0, 0.22) !important;
+        border: 1px solid rgba(255, 255, 255, 0.30) !important;
+      }
+
+      /* Hearts */
+      .floatingLayer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+      .heartFloat {
+        position: absolute;
+        bottom: -24px;
+        will-change: transform, opacity;
+        opacity: 0.92;
+        filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.25));
+        animation: floatUp linear forwards;
+      }
+      @keyframes floatUp {
+        0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+        10% { opacity: 0.95; }
+        100% { transform: translateY(-120vh) translateX(var(--drift, 0px)) scale(var(--scale, 1)); opacity: 0; }
+      }
+
+      .burstLayer { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+      .burst { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); }
+      .burstPiece {
+        position: absolute;
+        left: 0; top: 0;
+        transform: translate(-50%, -50%);
+        will-change: transform, opacity;
+        opacity: 0.95;
+        filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.22));
+        animation: pop 900ms ease-out forwards;
+      }
+      @keyframes pop {
+        0% { transform: translate(-50%, -50%) translate(0, 0) scale(0.6); opacity: 0; }
+        10% { opacity: 1; transform: translate(-50%, -50%) translate(0, 0) scale(1); }
+        100% { transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.9); opacity: 0; }
+      }
+
+      .srOnly {
+        position: absolute;
+        width: 1px; height: 1px;
+        padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0, 0, 0, 0);
+        white-space: nowrap; border-width: 0;
+      }
+
+      @keyframes tinyShake {
+        0% { transform: translateX(0); }
+        25% { transform: translateX(-2px); }
+        50% { transform: translateX(2px); }
+        75% { transform: translateX(-1px); }
+        100% { transform: translateX(0); }
+      }
+      .shakeOnce { animation: tinyShake 200ms ease-in-out; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .heartFloat, .burstPiece { animation: none !important; display: none !important; }
+        .shakeOnce { animation: none !important; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="floatingLayer" id="floatingLayer" aria-hidden="true"></div>
+    <div class="burstLayer" id="burstLayer" aria-hidden="true"></div>
+
+    <main class="wrap">
+      <section class="card" id="card" aria-live="polite">
+        <div class="topline">
+          <div class="badge">tiny question</div>
+          <div class="badge" id="statusBadge">be honest 😌</div>
+        </div>
+
+        <h1 id="question">Do you love me?</h1>
+        <p class="sub" id="subtitle">Tap a button. Don’t break my heart 🥺</p>
+
+        <div class="btnRow" id="btnRow">
+          <button class="yes" id="yesBtn" type="button">
+            <span class="yesInner">
+              <span id="yesText">Yes</span>
+              <span class="hand" id="hand">👉</span>
+              <span id="yesEmoji">💖</span>
+            </span>
+          </button>
+
+          <button class="trick" id="trickBtn" type="button">No</button>
+        </div>
+
+        <div class="msg" id="msg" role="status"></div>
+        <div class="sweet" id="sweet"></div>
+
+        <div class="result" id="result">
+          <h2 id="resultTitle">Gotcha 😏💞</h2>
+          <p class="letter" id="letter"></p>
+
+          <div class="tools">
+            <button class="ghost" id="copyBtn" type="button">Copy message</button>
+            <button class="ghost" id="resetBtn" type="button">Reset</button>
+          </div>
+        </div>
+
+        <span class="srOnly" id="a11yUpdates"></span>
+      </section>
+    </main>
+
+    <script>
+      (() => {
+        const yesBtn = document.getElementById("yesBtn");
+        const trickBtn = document.getElementById("trickBtn");
+        const msg = document.getElementById("msg");
+        const sweet = document.getElementById("sweet");
+        const result = document.getElementById("result");
+        const letter = document.getElementById("letter");
+        const statusBadge = document.getElementById("statusBadge");
+        const floatingLayer = document.getElementById("floatingLayer");
+        const burstLayer = document.getElementById("burstLayer");
+        const copyBtn = document.getElementById("copyBtn");
+        const resetBtn = document.getElementById("resetBtn");
+        const a11yUpdates = document.getElementById("a11yUpdates");
+        const hand = document.getElementById("hand");
+        const yesText = document.getElementById("yesText");
+        const yesEmoji = document.getElementById("yesEmoji");
+        const card = document.getElementById("card");
+
+        // ===== EXACT FLOW: 4 stable + 6 escaping + 1 final tiny YES =====
+        const STABLE_CLICKS = 4; // clicks 1-4: normal "No"
+        const RUN_CLICKS = 6;    // clicks 5-10: escaping
+        const FINAL_CLICK = STABLE_CLICKS + RUN_CLICKS + 1; // click 11: escaping button says YES and ends
+
+        // ===== SPEED (faster jumping) =====
+        const RUNNER_MOVE_EVERY_MS = 150;     // base auto jump speed (lower = faster)
+        const RUNNER_TURBO_EVERY_MS = 95;     // turbo speed right after each catch
+        const RUNNER_TURBO_MS = 900;          // turbo duration
+        const PAUSE_ON_PRESS_MS = 120;        // short pause so taps still register
+
+        let clicks = 0;
+        let hasAnswered = false;
+        let heartsTimer = null;
+
+        let runnerTimer = null;
+        let turboTimeout = null;
+
+        const stableMsgs = [
+          { m: "No? That’s a little rude… 🥺", s: "Be sweet 😇" },
+          { m: "Ouch. My feelings… 😢", s: "But I’m still here 🙂" },
+          { m: "Still no?? 😭", s: "Udai is a good man… don’t hurt him 😭" },
+          { m: "Okay. Enough 😤", s: "Next: CATCH ME IF YOU CAN 😈" },
+        ];
+
+        const runLabels = ["Nope", "Not yet", "Too slow", "Try again", "Almost", "Catch me"];
+        const runMsgs = [
+          { m: "Alright… catch me if you can 😈", s: "Press YES or Udai gets mad 😤" },
+          { m: "Nope. Not today 😜", s: "Udai is good man… why hurt Udai? 😇" },
+          { m: "Too slow 😏", s: "Look at YES… it’s getting bigger 👀" },
+          { m: "Try again 😝", s: "Say YES nicely 😇👉" },
+          { m: "Almost… almost… 😅", s: "You’re cute when you try 😌" },
+          { m: "Last chase… 😈", s: "Udai is a good man—don’t be mean 😭" },
+        ];
+
+        const finalMsg = {
+          m: "Final round… wait… why does it say YES? 😏",
+          s: "Tiny YES… but let’s be honest—you love me too 😘😉",
+        };
+
+        const yesLetter = "I knew it — I love you too 😉😏😘";
+
+        function randInt(min, max) {
+          return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function setStatus(text) {
+          statusBadge.textContent = text;
+          a11yUpdates.textContent = text;
+        }
+
+        function rectsOverlap(a, b) {
+          return !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+        }
+
+        function expandRect(r, pad) {
+          return { left: r.left - pad, top: r.top - pad, right: r.right + pad, bottom: r.bottom + pad };
+        }
+
+        // Runner should NOT collide with the card/YES area (so no overlap)
+        function getRunnerPosAvoidingCard() {
+          const marginX = 14;
+          const minY = 96;
+          const marginBottom = 18;
+
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+
+          const btnRect = trickBtn.getBoundingClientRect();
+          const w = btnRect.width || 120;
+          const h = btnRect.height || 44;
+
+          const xMin = marginX;
+          const xMax = Math.max(marginX, vw - w - marginX);
+          const yMin = minY;
+          const yMax = Math.max(minY, vh - h - marginBottom);
+
+          // Big forbidden area around the card
+          const forbidden = expandRect(card.getBoundingClientRect(), 34);
+
+          for (let i = 0; i < 90; i++) {
+            const x = randInt(xMin, xMax);
+            const y = randInt(yMin, yMax);
+            const cand = { left: x, top: y, right: x + w, bottom: y + h };
+            if (!rectsOverlap(cand, forbidden)) return { x, y };
+          }
+          return { x: randInt(xMin, xMax), y: randInt(yMin, yMax) };
+        }
+
+        function moveRunner() {
+          if (hasAnswered) return;
+          trickBtn.classList.add("runner");
+          const { x, y } = getRunnerPosAvoidingCard();
+          trickBtn.style.left = `${x}px`;
+          trickBtn.style.top = `${y}px`;
+        }
+
+        function startRunner(intervalMs) {
+          if (runnerTimer) return;
+          runnerTimer = window.setInterval(moveRunner, intervalMs);
+        }
+
+        function stopRunner() {
+          if (runnerTimer) {
+            window.clearInterval(runnerTimer);
+            runnerTimer = null;
+          }
+          if (turboTimeout) {
+            window.clearTimeout(turboTimeout);
+            turboTimeout = null;
+          }
+        }
+
+        function pauseRunner(ms = PAUSE_ON_PRESS_MS) {
+          if (!runnerTimer) return;
+          window.clearInterval(runnerTimer);
+          runnerTimer = null;
+          window.setTimeout(() => {
+            if (!hasAnswered && clicks >= STABLE_CLICKS) startRunner(RUNNER_MOVE_EVERY_MS);
+          }, ms);
+        }
+
+        function turboRunner() {
+          stopRunner();
+          startRunner(RUNNER_TURBO_EVERY_MS);
+          turboTimeout = window.setTimeout(() => {
+            stopRunner();
+            if (!hasAnswered && clicks >= STABLE_CLICKS) startRunner(RUNNER_MOVE_EVERY_MS);
+          }, RUNNER_TURBO_MS);
+        }
+
+        function spawnFloatingHeart() {
+          const h = document.createElement("div");
+          h.className = "heartFloat";
+          h.textContent = Math.random() < 0.5 ? "💗" : "💖";
+
+          const size = randInt(16, 30);
+          const left = randInt(0, window.innerWidth);
+          const drift = randInt(-120, 120);
+          const duration = randInt(3600, 6200);
+          const scale = (randInt(80, 140) / 100).toFixed(2);
+
+          h.style.left = `${left}px`;
+          h.style.fontSize = `${size}px`;
+          h.style.setProperty("--drift", `${drift}px`);
+          h.style.setProperty("--scale", scale);
+          h.style.animationDuration = `${duration}ms`;
+
+          floatingLayer.appendChild(h);
+          window.setTimeout(() => h.remove(), duration + 200);
+        }
+
+        function startHearts() {
+          if (heartsTimer) return;
+          heartsTimer = window.setInterval(spawnFloatingHeart, 220);
+        }
+
+        function stopHearts() {
+          if (!heartsTimer) return;
+          window.clearInterval(heartsTimer);
+          heartsTimer = null;
+        }
+
+        function burstHeartsAt(x, y) {
+          const burst = document.createElement("div");
+          burst.className = "burst";
+          burst.style.setProperty("--x", `${x}px`);
+          burst.style.setProperty("--y", `${y}px`);
+
+          const pieces = randInt(14, 20);
+          for (let i = 0; i < pieces; i++) {
+            const p = document.createElement("div");
+            p.className = "burstPiece";
+            p.textContent = Math.random() < 0.5 ? "💘" : "💝";
+
+            const dx = randInt(-180, 180);
+            const dy = randInt(-200, 120);
+            const rot = randInt(-80, 80) + "deg";
+
+            p.style.setProperty("--dx", `${dx}px`);
+            p.style.setProperty("--dy", `${dy}px`);
+            p.style.setProperty("--rot", rot);
+            p.style.fontSize = `${randInt(16, 28)}px`;
+
+            burst.appendChild(p);
+          }
+
+          burstLayer.appendChild(burst);
+          window.setTimeout(() => burst.remove(), 1100);
+        }
+
+        async function copyText(text) {
+          try {
+            await navigator.clipboard.writeText(text);
+            setStatus("Copied ✅");
+          } catch {
+            setStatus("Copy failed");
+          }
+        }
+
+        function growYes() {
+          // Grows a bit each click; runner never overlaps card anyway.
+          const yesScale = Math.min(1 + clicks * 0.045, 1.38);
+          yesBtn.style.transform = `scale(${yesScale})`;
+
+          const handScale = Math.min(1 + clicks * 0.11, 2.6);
+          hand.style.transform = `scale(${handScale})`;
+
+          if (clicks >= 2) yesEmoji.textContent = "🥺";
+          if (clicks >= 4) yesEmoji.textContent = "🥺💖";
+          if (clicks >= 7) {
+            yesText.textContent = "YES (please)";
+            yesEmoji.textContent = "🥺👉💖";
+          }
+        }
+
+        function setStableUI(idx) {
+          const item = stableMsgs[idx];
+          msg.textContent = item.m;
+          sweet.textContent = item.s;
+          trickBtn.textContent = "No";
+        }
+
+        function setRunUI(runIndex) {
+          const label = runLabels[Math.min(runIndex, runLabels.length - 1)];
+          const item = runMsgs[Math.min(runIndex, runMsgs.length - 1)];
+          trickBtn.textContent = label;
+          msg.textContent = item.m;
+          sweet.textContent = item.s;
+        }
+
+        function enterRunnerPhase() {
+          // Immediately after click #4: NO is no longer a fixed option.
+          setRunUI(0);
+          moveRunner();
+          stopRunner();
+          startRunner(RUNNER_MOVE_EVERY_MS);
+        }
+
+        function armFinalTinyYes() {
+          trickBtn.textContent = "Yes";
+          trickBtn.classList.add("tinyYes");
+          msg.textContent = finalMsg.m;
+          sweet.textContent = finalMsg.s;
+          moveRunner();
+          stopRunner();
+          startRunner(RUNNER_MOVE_EVERY_MS);
+        }
+
+        function lockInYes() {
+          hasAnswered = true;
+          setStatus("Answer locked 💞");
+          stopRunner();
+
+          msg.textContent = "Caught. And you know it 😘😉";
+          sweet.textContent = "Udai is smiling now 😌";
+          result.style.display = "block";
+          letter.textContent = yesLetter;
+
+          yesBtn.disabled = true;
+          trickBtn.disabled = true;
+
+          startHearts();
+        }
+
+        // Let mobile taps register: pause right when finger touches the runner
+        trickBtn.addEventListener("pointerdown", () => {
+          if (hasAnswered) return;
+          if (clicks >= STABLE_CLICKS) pauseRunner(PAUSE_ON_PRESS_MS);
+        });
+
+        // Desktop: extra dodge
+        trickBtn.addEventListener("mouseenter", () => {
+          if (hasAnswered) return;
+          if (!window.matchMedia("(pointer:fine)").matches) return;
+          if (clicks >= STABLE_CLICKS) moveRunner();
+        });
+
+        trickBtn.addEventListener("click", () => {
+          if (hasAnswered) return;
+
+          clicks += 1;
+          growYes();
+
+          trickBtn.classList.remove("shakeOnce");
+          void trickBtn.offsetWidth;
+          trickBtn.classList.add("shakeOnce");
+
+          if (navigator.vibrate) navigator.vibrate(16);
+
+          const r = trickBtn.getBoundingClientRect();
+          burstHeartsAt(r.left + r.width / 2, r.top + r.height / 2);
+
+          // Click #11 (final tiny YES) ends
+          if (clicks >= FINAL_CLICK) {
+            lockInYes();
+            return;
+          }
+
+          // Clicks 1-4 stable
+          if (clicks <= STABLE_CLICKS) {
+            setStableUI(clicks - 1);
+            if (clicks === STABLE_CLICKS) {
+              window.setTimeout(enterRunnerPhase, 140);
+            }
+            return;
+          }
+
+          // Clicks 5-10 escaping (6 catches)
+          const runIndex = clicks - (STABLE_CLICKS + 1); // 0..5
+          setRunUI(runIndex);
+
+          // Make it harder each time: turbo after each successful catch
+          turboRunner();
+          window.setTimeout(moveRunner, 70);
+
+          // After click #10, transform into sneaky tiny YES that still escapes
+          if (clicks === STABLE_CLICKS + RUN_CLICKS) {
+            window.setTimeout(armFinalTinyYes, 220);
+          }
+        });
+
+        yesBtn.addEventListener("click", () => {
+          if (hasAnswered) return;
+          const r = yesBtn.getBoundingClientRect();
+          burstHeartsAt(r.left + r.width / 2, r.top + r.height / 2);
+          lockInYes();
+        });
+
+        copyBtn.addEventListener("click", async () => {
+          await copyText(yesLetter);
+        });
+
+        resetBtn.addEventListener("click", () => {
+          hasAnswered = false;
+          clicks = 0;
+
+          stopRunner();
+          stopHearts();
+          result.style.display = "none";
+          msg.textContent = "";
+          sweet.textContent = "";
+          setStatus("be honest 😌");
+
+          yesBtn.disabled = false;
+          trickBtn.disabled = false;
+
+          yesBtn.style.transform = "";
+          hand.style.transform = "";
+          yesText.textContent = "Yes";
+          yesEmoji.textContent = "💖";
+
+          trickBtn.className = "trick";
+          trickBtn.style.left = "";
+          trickBtn.style.top = "";
+          trickBtn.textContent = "No";
+        });
+
+        window.addEventListener("resize", () => {
+          if (!hasAnswered && clicks >= STABLE_CLICKS) moveRunner();
+        });
+
+        setStatus("be honest 😌");
+      })();
+    </script>
+  </body>
+</html>
